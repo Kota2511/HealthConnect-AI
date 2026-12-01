@@ -21,13 +21,17 @@ security = HTTPBearer()
 
 app.add_middleware(
     CORSMiddleware,
+
     allow_origins=[
         "http://localhost:5173",
         "http://localhost:5174",
+        "http://localhost:5175",
         "http://127.0.0.1:5173",
         "http://127.0.0.1:5174",
+        "http://127.0.0.1:5175",
         "https://health-connect-ai-ten.vercel.app"
     ],
+
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -54,6 +58,7 @@ class HospitalUpdate(BaseModel):
     specialty: Optional[str] = None
     latitude: Optional[float] = None
     longitude: Optional[float] = None
+    is_verified: Optional[bool] = None
 
 # Patient symptom-based hospital recommendation request
 class RecommendationRequest(BaseModel):
@@ -136,13 +141,15 @@ def health_check():
     }
 
 
-# Public: Get All Hospitals (Verified + Pending)
+
+# Public: Get Verified Hospitals Only
 @app.get("/hospitals")
 def get_hospitals():
     try:
         response = (
             supabase.table("hospitals")
             .select("*")
+            .eq("is_verified", True)
             .order("name", desc=False)
             .execute()
         )
